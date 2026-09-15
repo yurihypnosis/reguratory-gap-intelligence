@@ -1,6 +1,12 @@
 # 02. 開発ガイドライン
 
-このプロジェクトは仕様駆動開発×TDDのループで進める。本ファイルはそのループと、各工程で作成する文書の命名規則を定義する。
+このプロジェクトは仕様駆動開発×TDDのループで進める。本ファイルはそのループと、各工程で作成する文書の命名規則、および雛形と個別文書の分離ルールを定義する。
+
+## 雛形と個別文書の分離ルール
+
+`docs/01_PRD.md`・`docs/04_FEATURE_DESIGN.md`・`docs/05_ARCHITECTURE_DESIGN.md`・`docs/07_TEST_DESIGN.md` は、それぞれの文書種別の**雛形（章立て）と執筆ルールのみ**を定義するファイルである。実際のPRD・機能仕様書・アーキテクチャ設計書・テスト設計書の中身（製品固有の内容）は、これらの雛形ファイル自体には追記せず、下記の命名規則に従って `docs/` 直下に**別ファイルとして**作成する。
+
+この方式を採る理由はコンテキスト最小化である。雛形ファイルは常に軽量・安定なまま保ち、個別文書だけを都度作業対象に応じて参照する。この設計判断は今回のコンテキストアーキテクチャ構築時点のものであり、プロジェクトの進行に応じて見直してよい。
 
 ## 仕様駆動開発×TDDループ
 
@@ -14,20 +20,28 @@ PRD作成（01の雛形に基づく）
   → 00_INDEX.md 更新
 ```
 
-各工程の文書は、対応する雛形（`docs/01_PRD.md`、`docs/04_FEATURE_DESIGN.md`、`docs/07_TEST_DESIGN.md`、`docs/05_ARCHITECTURE_DESIGN.md`）自体には追記せず、`docs/` 直下に個別ファイルとして作成する。この「雛形と実体を分離する」方式は、コンテキスト最小化（雛形は常に軽量に保ち、必要な個別文書だけを都度参照する）を狙った今回の設計判断であり、今後の運用状況に応じて見直してよい。
-
 ## 個別文書の命名規則
 
 | 文書種別 | 雛形ファイル | 個別文書のファイル名 |
 | --- | --- | --- |
-| PRD | `docs/01_PRD.md` | `docs/PRD_<slug>.md` |
-| 機能仕様書 | `docs/04_FEATURE_DESIGN.md` | `docs/FEATURE_<slug>.md` |
-| アーキテクチャ設計書 | `docs/05_ARCHITECTURE_DESIGN.md` | `docs/ARCH_<slug>.md` |
-| テスト設計書 | `docs/07_TEST_DESIGN.md` | `docs/TEST_<slug>.md` |
+| PRD | [01_PRD.md](01_PRD.md) | `docs/PRD_<slug>.md` |
+| 機能仕様書 | [04_FEATURE_DESIGN.md](04_FEATURE_DESIGN.md) | `docs/FEATURE_<slug>.md` |
+| アーキテクチャ設計書 | [05_ARCHITECTURE_DESIGN.md](05_ARCHITECTURE_DESIGN.md) | `docs/ARCH_<slug>.md` |
+| テスト設計書 | [07_TEST_DESIGN.md](07_TEST_DESIGN.md) | `docs/TEST_<slug>.md` |
 
 `<slug>` は対象機能・対象領域を表すkebab-caseの短い識別子とする（例：`docs/PRD_gap-analysis.md`）。
 
 個別文書を作成・更新した際は、[00_INDEX.md](00_INDEX.md) にトピックとファイルパスの対応を追記すること。
+
+## ID採番規則（トレーサビリティ）
+
+機能仕様書の受け入れ基準とテスト設計書のテストケースは、Given-When-Then形式かつ以下のID採番規則で記述し、相互に追跡できるようにする。
+
+| 対象 | ID形式 | 例 |
+| --- | --- | --- |
+| 受け入れ基準（04） | `AC-<slug>-<連番>` | `AC-gap-analysis-01` |
+| テストケース（07） | `TC-<slug>-<連番>` | `TC-gap-analysis-01` |
+| アーキテクチャ決定（05） | `ADR-<slug>-<連番>` | `ADR-gap-analysis-01` |
 
 ## TDDゲートについて（TBD）
 
