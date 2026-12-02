@@ -104,13 +104,23 @@
   - When: 自動のアクセシビリティ検査を行う
   - Then: 重大な違反が検出されない
 
+- **TC-mvp-gap-analysis-19**（対応：AC-03）
+  - Given: 文書番号「SOP-001」のSOPが登録済みである
+  - When: 全角・小文字で書いた同じ番号（「ｓｏｐ-001」）で別のSOPを登録する
+  - Then: 登録されず、文書番号の重複を示すエラーが表示される
+
+- **TC-mvp-gap-analysis-20**（対応：NFR-A11Y-01）
+  - Given: S1を開いている
+  - When: S2へ移動する
+  - Then: ページのタイトルがS2の名称に変わり、画面の見出しにフォーカスが移る
+
 ## 4. トレーサビリティ表
 
 | 受け入れ基準ID | テストケースID |
 | --- | --- |
 | AC-mvp-gap-analysis-01 | TC-01、TC-05 |
 | AC-mvp-gap-analysis-02 | TC-02、TC-03 |
-| AC-mvp-gap-analysis-03 | TC-04 |
+| AC-mvp-gap-analysis-03 | TC-04、TC-19 |
 | AC-mvp-gap-analysis-04 | TC-06、TC-07 |
 | AC-mvp-gap-analysis-05 | TC-08、TC-09 |
 | AC-mvp-gap-analysis-06 | TC-10 |
@@ -119,7 +129,7 @@
 | AC-mvp-gap-analysis-09 | TC-13、TC-14 |
 | AC-mvp-gap-analysis-10 | TC-15 |
 | AC-mvp-gap-analysis-11 | TC-16、TC-17 |
-| （NFR-A11Y-01） | TC-18 |
+| （NFR-A11Y-01） | TC-18、TC-20 |
 
 TC-* は `TC-mvp-gap-analysis-*` の略記。
 

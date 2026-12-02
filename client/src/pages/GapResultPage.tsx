@@ -23,7 +23,7 @@ export function GapResultPage({ sopId }: { sopId: string }) {
   if (!sop) {
     return (
       <>
-        <h1 className='text-std-32B-150'>ギャップ分析結果</h1>
+        <h1 tabIndex={-1} className='text-std-32B-150 outline-none'>ギャップ分析結果</h1>
         <p>該当するSOPが見つかりません。</p>
         <Link href='#/'>SOPライブラリへ戻る</Link>
       </>
@@ -46,7 +46,7 @@ export function GapResultPage({ sopId }: { sopId: string }) {
             <BreadcrumbItem isCurrent>ギャップ分析結果</BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumbs>
-        <h1 className='text-std-32B-150'>ギャップ分析結果</h1>
+        <h1 tabIndex={-1} className='text-std-32B-150 outline-none'>ギャップ分析結果</h1>
         <dl className='m-0 flex flex-wrap gap-x-8 gap-y-1'>
           <div className='flex gap-2'>
             <dt className='text-solid-gray-600'>SOP</dt>

@@ -79,6 +79,13 @@ test.describe('S1 SOPライブラリ', () => {
     await expect(page.getByRole('row').filter({ hasText: '別のSOP' })).toHaveCount(0);
   });
 
+  test('TC-mvp-gap-analysis-19 全角・小文字でも文書番号の重複として扱う', async ({ page }) => {
+    await register(page);
+    await register(page, { name: '別のSOP', no: 'ｓｏｐ-001' });
+    await expect(page.getByText('この文書番号は既に登録されています。')).toBeVisible();
+    await expect(page.getByRole('row').filter({ hasText: '別のSOP' })).toHaveCount(0);
+  });
+
   test('TC-mvp-gap-analysis-05 必須項目が未入力だと登録できない', async ({ page }) => {
     await page.getByRole('button', { name: '登録する' }).click();
     await expect(page.getByText('SOPファイルを選択してください。')).toBeVisible();
@@ -228,6 +235,17 @@ test.describe('キーボード操作とアクセシビリティ', () => {
     await page.getByRole('button', { name: '却下する' }).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByText('却下：1件')).toBeVisible();
+  });
+
+  test('TC-mvp-gap-analysis-20 画面を移動するとタイトルが変わり、見出しにフォーカスが移る', async ({ page }) => {
+    await expect(page).toHaveTitle(/^SOPライブラリ/);
+    const no = await registerAndAnalyze(page);
+    await openResult(page, no);
+    await expect(page).toHaveTitle(/^ギャップ分析結果/);
+    await expect(page.getByRole('heading', { level: 1, name: 'ギャップ分析結果' })).toBeFocused();
+    await page.getByRole('link', { name: 'SOPライブラリ' }).first().click();
+    await expect(page).toHaveTitle(/^SOPライブラリ/);
+    await expect(page.getByRole('heading', { level: 1, name: 'SOPライブラリ' })).toBeFocused();
   });
 
   for (const screen of ['S1', 'S2'] as const) {

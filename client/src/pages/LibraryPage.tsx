@@ -72,7 +72,7 @@ export function LibraryPage() {
   return (
     <>
       <div>
-        <h1 className='text-std-32B-150'>SOPライブラリ</h1>
+        <h1 tabIndex={-1} className='text-std-32B-150 outline-none'>SOPライブラリ</h1>
       </div>
 
       <section aria-labelledby='reg-h' className='rounded-8 border border-solid-gray-420 p-6 md:p-8'>

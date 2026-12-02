@@ -3,6 +3,9 @@ import { CURRENT_USER } from '../config';
 import { analyzer } from './analyzerProvider';
 import type { Decision, Sop } from './types';
 
+// 全角・半角、大文字・小文字、前後の空白の違いは同じ番号として扱う
+const normalizeDocumentNo = (value: string) => value.normalize('NFKC').trim().toLowerCase();
+
 type Store = {
   sops: Sop[];
   isDuplicate: (documentNo: string) => boolean;
@@ -26,7 +29,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const store = useMemo<Store>(
     () => ({
       sops,
-      isDuplicate: (documentNo) => sopsRef.current.some((s) => s.documentNo === documentNo),
+      isDuplicate: (documentNo) => sopsRef.current.some((s) => normalizeDocumentNo(s.documentNo) === normalizeDocumentNo(documentNo)),
       registerSop: ({ name, documentNo, fileName }) => {
         const sop: Sop = {
           id: crypto.randomUUID(),

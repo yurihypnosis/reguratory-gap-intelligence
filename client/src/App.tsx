@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Layout } from './components/Layout';
 import { StoreProvider } from './domain/store';
 import { GapResultPage } from './pages/GapResultPage';
@@ -18,6 +18,14 @@ function useHashPath(): string {
 export default function App() {
   const path = useHashPath();
   const sopId = path.match(/^\/sop\/(.+)$/)?.[1];
+
+  // 画面遷移をスクリーンリーダー利用者にも伝える：タイトルを更新し、遷移後は見出しにフォーカスを移す。
+  const prevPath = useRef(path);
+  useEffect(() => {
+    document.title = `${sopId ? 'ギャップ分析結果' : 'SOPライブラリ'}｜Regulatory Gap Intelligence`;
+    if (prevPath.current !== path) document.querySelector('h1')?.focus();
+    prevPath.current = path;
+  }, [path, sopId]);
 
   return (
     <StoreProvider>
