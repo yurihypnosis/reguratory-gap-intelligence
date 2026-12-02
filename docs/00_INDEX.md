@@ -8,6 +8,9 @@
 | --- | --- | --- |
 | eQMS全体（モジュール構成・要求ID） | [docs/PRD_eqms.md](PRD_eqms.md) | |
 | MVP：SOPアップロードとギャップ分析 | [docs/PRD_mvp-gap-analysis.md](PRD_mvp-gap-analysis.md)、[docs/FEATURE_mvp-gap-analysis.md](FEATURE_mvp-gap-analysis.md) | |
+| 文書管理：版管理・改訂承認 | [docs/FEATURE_document-control.md](FEATURE_document-control.md) | |
+| CAPA管理 | [docs/FEATURE_capa.md](FEATURE_capa.md) | |
+| 監査証跡 | [docs/FEATURE_audit-trail.md](FEATURE_audit-trail.md) | |
 
 ### 列定義
 
