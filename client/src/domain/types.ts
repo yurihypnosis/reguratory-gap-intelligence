@@ -17,6 +17,20 @@ export type Gap = {
   decision?: Decision;
 };
 
+export type VersionStatus = '下書き' | '承認待ち' | '有効' | '差戻し' | '旧版';
+
+export type SopVersion = {
+  no: number;
+  status: VersionStatus;
+  fileName: string;
+  note: string;
+  registeredAt: string;
+  registeredBy: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  rejectReason?: string;
+};
+
 export type Sop = {
   id: string;
   name: string;
@@ -28,4 +42,40 @@ export type Sop = {
   standard?: string;
   analyzedAt?: string;
   gaps: Gap[];
+  versions: SopVersion[];
 };
+
+export type CapaStatus = '起票済み' | '対応中' | '完了';
+
+export type Capa = {
+  id: string;
+  no: string;
+  title: string;
+  assignee: string;
+  due: string; // YYYY-MM-DD
+  status: CapaStatus;
+  createdAt: string;
+  createdBy: string;
+  source: { sopId: string; sopName: string; documentNo: string; gapId: string; clause: string; description: string };
+  whys: string[];
+  causeAdoptedBy?: string;
+  causeAdoptedAt?: string;
+  action: string;
+  completion: string;
+  completedAt?: string;
+  completedBy?: string;
+};
+
+export type AuditEntry = {
+  id: string;
+  at: string;
+  actor: string;
+  action: string;
+  target: string;
+  summary: string;
+  subject: '人の判断' | 'AIの提案';
+  aiProposal?: string;
+  humanDecision?: string;
+};
+
+export type Data = { sops: Sop[]; capas: Capa[]; audit: AuditEntry[] };

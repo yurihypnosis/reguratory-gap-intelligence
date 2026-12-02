@@ -27,7 +27,7 @@ reguratory-gap-intelligence/
 │   │   ├── dads/                    # デジタル庁デザインシステムのコード（MIT、LICENSE同梱）。取り込みのみで編集しない
 │   │   ├── components/              # 共通UI（レイアウト、状態チップ）
 │   │   ├── domain/                  # 型、状態管理、デモ用の分析
-│   │   ├── pages/                   # 画面（S1 SOPライブラリ、S2 ギャップ分析結果）
+│   │   ├── pages/                   # 画面（S1 SOPライブラリ、S2 ギャップ分析結果、S3 版履歴、S4・S5 CAPA、S6 監査証跡）
 │   │   └── config.ts                # 仮設定（ファイル形式・サイズ上限・規格）
 │   └── package.json
 └── server/

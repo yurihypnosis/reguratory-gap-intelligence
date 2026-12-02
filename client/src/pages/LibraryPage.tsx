@@ -9,8 +9,9 @@ import { FormControlLabel, Label, Legend, RequirementBadge, SupportText } from '
 import { Input } from '../dads/Input';
 import { Link } from '../dads/Link';
 import { Select } from '../dads/Select';
-import { downloadFile } from '../domain/persistence';
+import { downloadFile, versionFileKey } from '../domain/persistence';
 import { useStore } from '../domain/store';
+import type { Sop } from '../domain/types';
 import { formatDate } from '../format';
 
 type FormErrors = { file?: string; name?: string; no?: string };
@@ -55,9 +56,11 @@ export function LibraryPage() {
     setDocumentNo('');
   };
 
-  const download = async (id: string, fileName: string) => {
+  // 有効な版のファイルを取り出す（有効な版がなければ版1）
+  const download = async (sop: Sop) => {
     setDownloadError('');
-    if (!(await downloadFile(id, fileName))) setDownloadError('ファイルを取り出せませんでした。');
+    const version = sop.versions.find((v) => v.status === '有効') ?? sop.versions[0];
+    if (!(await downloadFile(versionFileKey(sop.id, version.no), version.fileName))) setDownloadError('ファイルを取り出せませんでした。');
   };
 
   const openPanel = (id: string) => {
@@ -164,7 +167,7 @@ export function LibraryPage() {
           <p>登録済みのSOPはありません。</p>
         ) : (
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[54rem] border-collapse'>
+            <table className='w-full min-w-[60rem] border-collapse'>
               <caption className='sr-only'>登録済みのSOP一覧</caption>
               <thead>
                 <tr>
@@ -174,6 +177,7 @@ export function LibraryPage() {
                   <th scope='col' className={th}>分析状態</th>
                   <th scope='col' className={th}>操作</th>
                   <th scope='col' className={th}>ファイル</th>
+                  <th scope='col' className={th}>版</th>
                 </tr>
               </thead>
               <tbody>
@@ -207,9 +211,12 @@ export function LibraryPage() {
                       {sop.status === '分析中' && <span aria-hidden='true'>—</span>}
                     </td>
                     <td className={td}>
-                      <Button type='button' variant='outline' size='sm' onClick={() => download(sop.id, sop.fileName)}>
+                      <Button type='button' variant='outline' size='sm' onClick={() => download(sop)}>
                         ダウンロード<span className='sr-only'>（{sop.name}）</span>
                       </Button>
+                    </td>
+                    <td className={td}>
+                      <Link href={`#/sop/${sop.id}/versions`}>版履歴</Link>
                     </td>
                   </tr>
                 ))}

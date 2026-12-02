@@ -1,14 +1,15 @@
-import { useId, useState } from 'react';
+import { type FormEvent, useId, useState } from 'react';
 import { StatusChip } from '../components/StatusChip';
 import { Button } from '../dads/Button';
 import { BreadcrumbItem, BreadcrumbLink, BreadcrumbList, Breadcrumbs, BreadcrumbsLabel } from '../dads/Breadcrumbs';
 import { ErrorText } from '../dads/ErrorText';
 import { FormControlLabel, Label } from '../dads/FormControlLabel';
 import { Link } from '../dads/Link';
+import { Input } from '../dads/Input';
 import { Textarea } from '../dads/Textarea';
 import { useStore } from '../domain/store';
 import type { Gap } from '../domain/types';
-import { formatDateTime } from '../format';
+import { formatDateTime, today } from '../format';
 
 const th = 'bg-solid-gray-50 border-b-2 border-solid-gray-536 px-4 py-3 text-left text-std-16B-170';
 const td = 'border-b border-solid-gray-420 px-4 py-4 align-middle';
@@ -143,7 +144,7 @@ export function GapResultPage({ sopId }: { sopId: string }) {
               </div>
             </section>
 
-            {selected && <GapDetail key={selected.id} gap={selected} onDecide={(d) => decideGap(sop.id, selected.id, d)} />}
+            {selected && <GapDetail key={selected.id} sopId={sop.id} gap={selected} onDecide={(d) => decideGap(sop.id, selected.id, d)} />}
           </div>
         </>
       )}
@@ -151,7 +152,7 @@ export function GapResultPage({ sopId }: { sopId: string }) {
   );
 }
 
-function GapDetail({ gap, onDecide }: { gap: Gap; onDecide: (d: { kind: '確定' | '却下'; reason?: string }) => void }) {
+function GapDetail({ sopId, gap, onDecide }: { sopId: string; gap: Gap; onDecide: (d: { kind: '確定' | '却下'; reason?: string }) => void }) {
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
   const reasonId = useId();
@@ -219,6 +220,74 @@ function GapDetail({ gap, onDecide }: { gap: Gap; onDecide: (d: { kind: '確定'
           </div>
         </div>
       )}
+      <CapaSection sopId={sopId} gap={gap} />
     </section>
+  );
+}
+
+function CapaSection({ sopId, gap }: { sopId: string; gap: Gap }) {
+  const { capas, createCapa } = useStore();
+  const existing = capas.find((c) => c.source.gapId === gap.id);
+  const [title, setTitle] = useState('');
+  const [assignee, setAssignee] = useState('');
+  const [due, setDue] = useState('');
+  const [errors, setErrors] = useState<{ title?: string; assignee?: string; due?: string; gap?: string }>({});
+  const ids = { title: useId(), assignee: useId(), due: useId() };
+  const confirmed = gap.decision?.kind === '確定';
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const next: typeof errors = {};
+    if (!title.trim()) next.title = '件名を入力してください。';
+    if (!assignee.trim()) next.assignee = '担当者を入力してください。';
+    if (!due) next.due = '期限を入力してください。';
+    else if (due < today()) next.due = '期限は本日以降の日付にしてください。';
+    setErrors(next);
+    if (Object.keys(next).length === 0) createCapa({ sopId, gapId: gap.id, title: title.trim(), assignee: assignee.trim(), due });
+  };
+
+  return (
+    <div className='flex flex-col gap-4 border-t border-solid-gray-420 pt-6'>
+      <h3 className='text-std-16B-170'>CAPA</h3>
+      {existing ? (
+        <p>
+          このギャップから{existing.no}が起票されています。
+          <br />
+          <Link href={`#/capa/${existing.id}`}>{existing.no}を開く</Link>
+        </p>
+      ) : !confirmed ? (
+        <>
+          <div>
+            <Button type='button' variant='outline' size='md' onClick={() => setErrors({ gap: 'CAPAの起票には、ギャップの確定が必要です。' })}>
+              CAPAを起票
+            </Button>
+          </div>
+          {errors.gap && <ErrorText role='alert'>{errors.gap}</ErrorText>}
+        </>
+      ) : (
+        <form noValidate onSubmit={submit} className='flex flex-col gap-4'>
+          <FormControlLabel>
+            <Label htmlFor={ids.title}>件名</Label>
+            <Input id={ids.title} value={title} onChange={(e) => setTitle(e.target.value)} isError={!!errors.title} />
+            {errors.title && <ErrorText>{errors.title}</ErrorText>}
+          </FormControlLabel>
+          <FormControlLabel>
+            <Label htmlFor={ids.assignee}>担当者</Label>
+            <Input id={ids.assignee} value={assignee} onChange={(e) => setAssignee(e.target.value)} isError={!!errors.assignee} />
+            {errors.assignee && <ErrorText>{errors.assignee}</ErrorText>}
+          </FormControlLabel>
+          <FormControlLabel>
+            <Label htmlFor={ids.due}>期限</Label>
+            <Input id={ids.due} type='date' value={due} onChange={(e) => setDue(e.target.value)} isError={!!errors.due} />
+            {errors.due && <ErrorText>{errors.due}</ErrorText>}
+          </FormControlLabel>
+          <div>
+            <Button type='submit' variant='solid-fill' size='md'>
+              CAPAを起票
+            </Button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }

@@ -8,9 +8,9 @@
 | --- | --- | --- |
 | eQMS全体（モジュール構成・要求ID） | [docs/PRD_eqms.md](PRD_eqms.md) | |
 | MVP：SOPアップロードとギャップ分析 | [docs/PRD_mvp-gap-analysis.md](PRD_mvp-gap-analysis.md)、[docs/FEATURE_mvp-gap-analysis.md](FEATURE_mvp-gap-analysis.md)、[docs/TEST_mvp-gap-analysis.md](TEST_mvp-gap-analysis.md) | `client/src/pages/`、`client/src/domain/`、`client/e2e/mvp-gap-analysis.spec.ts` |
-| 文書管理：版管理・改訂承認 | [docs/FEATURE_document-control.md](FEATURE_document-control.md) | |
-| CAPA管理 | [docs/FEATURE_capa.md](FEATURE_capa.md) | |
-| 監査証跡 | [docs/FEATURE_audit-trail.md](FEATURE_audit-trail.md) | |
+| 文書管理：版管理・改訂承認 | [docs/FEATURE_document-control.md](FEATURE_document-control.md)、[docs/TEST_document-control.md](TEST_document-control.md) | `client/src/pages/VersionsPage.tsx`、`client/e2e/document-control.spec.ts` |
+| CAPA管理 | [docs/FEATURE_capa.md](FEATURE_capa.md)、[docs/TEST_capa.md](TEST_capa.md) | `client/src/pages/CapaListPage.tsx`、`client/src/pages/CapaDetailPage.tsx`、`client/e2e/capa.spec.ts` |
+| 監査証跡 | [docs/FEATURE_audit-trail.md](FEATURE_audit-trail.md)、[docs/TEST_audit-trail.md](TEST_audit-trail.md) | `client/src/pages/AuditPage.tsx`、`client/e2e/audit-trail.spec.ts` |
 
 ### 列定義
 

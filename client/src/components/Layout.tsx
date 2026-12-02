@@ -12,6 +12,12 @@ export function Layout({ children }: { children: ReactNode }) {
               <li>
                 <Link href='#/'>SOPライブラリ</Link>
               </li>
+              <li>
+                <Link href='#/capa'>CAPA</Link>
+              </li>
+              <li>
+                <Link href='#/audit'>監査証跡</Link>
+              </li>
             </ul>
           </nav>
         </div>
