@@ -4,7 +4,7 @@
 
 ## プロダクト概要
 
-医療機器QA部門向けSOP規制ギャップ分析ツール「Regulatory Gap Intelligence」。詳細は [README.md](README.md) を参照。
+医療機器QA部門向けAI-powered eQMS「Regulatory Gap Intelligence」。中核はSOPの規制ギャップ分析。詳細は [README.md](README.md)、要求は [docs/PRD_eqms.md](docs/PRD_eqms.md) を参照。
 
 ## 開発方針
 
@@ -13,7 +13,7 @@
 
 ## 現在のフェーズ
 
-コンテキストアーキテクチャ構築段階。プロダクトの機能設計・技術スタック選定は未着手。
+PRD作成段階（[docs/PRD_eqms.md](docs/PRD_eqms.md)、[docs/PRD_mvp-gap-analysis.md](docs/PRD_mvp-gap-analysis.md) はドラフト）。機能設計・技術スタック選定は未着手。UIはデジタル庁デザインシステム（DADS）準拠、実装はReact + DADS React版の方針。
 
 ## docs/ 配下の役割一覧
 
