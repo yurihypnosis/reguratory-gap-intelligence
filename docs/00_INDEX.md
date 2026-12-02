@@ -7,7 +7,7 @@
 | トピック名 | 関連docsファイルパス | 関連コードパス |
 | --- | --- | --- |
 | eQMS全体（モジュール構成・要求ID） | [docs/PRD_eqms.md](PRD_eqms.md) | |
-| MVP：SOPアップロードとギャップ分析 | [docs/PRD_mvp-gap-analysis.md](PRD_mvp-gap-analysis.md) | |
+| MVP：SOPアップロードとギャップ分析 | [docs/PRD_mvp-gap-analysis.md](PRD_mvp-gap-analysis.md)、[docs/FEATURE_mvp-gap-analysis.md](FEATURE_mvp-gap-analysis.md) | |
 
 ### 列定義
 
