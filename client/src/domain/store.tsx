@@ -1,0 +1,78 @@
+import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { CURRENT_USER } from '../config';
+import { analyzeDemo } from './analyzer';
+import type { Decision, Sop } from './types';
+
+type Store = {
+  sops: Sop[];
+  isDuplicate: (documentNo: string) => boolean;
+  registerSop: (input: { name: string; documentNo: string; fileName: string }) => void;
+  startAnalysis: (id: string, standard: string) => void;
+  decideGap: (sopId: string, gapId: string, decision: Pick<Decision, 'kind' | 'reason'>) => void;
+  confirmSop: (id: string) => void;
+};
+
+const StoreContext = createContext<Store | null>(null);
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [sops, setSops] = useState<Sop[]>([]);
+  const sopsRef = useRef(sops);
+  sopsRef.current = sops;
+
+  const update = useCallback((id: string, patch: Partial<Sop>) => {
+    setSops((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+  }, []);
+
+  const store = useMemo<Store>(
+    () => ({
+      sops,
+      isDuplicate: (documentNo) => sopsRef.current.some((s) => s.documentNo === documentNo),
+      registerSop: ({ name, documentNo, fileName }) => {
+        const sop: Sop = {
+          id: crypto.randomUUID(),
+          name,
+          documentNo,
+          fileName,
+          registeredAt: new Date().toISOString(),
+          status: '未分析',
+          attempts: 0,
+          gaps: [],
+        };
+        setSops((prev) => [...prev, sop]);
+      },
+      startAnalysis: (id, standard) => {
+        const sop = sopsRef.current.find((s) => s.id === id);
+        if (!sop) return;
+        const attempt = sop.attempts + 1;
+        update(id, { status: '分析中', standard, attempts: attempt });
+        analyzeDemo(sop.fileName, standard, attempt)
+          .then((gaps) => update(id, { status: '分析済み', gaps, analyzedAt: new Date().toISOString() }))
+          .catch(() => update(id, { status: '失敗' }));
+      },
+      decideGap: (sopId, gapId, decision) => {
+        setSops((prev) =>
+          prev.map((s) => {
+            if (s.id !== sopId) return s;
+            const gaps = s.gaps.map((g) =>
+              g.id === gapId
+                ? { ...g, decision: { ...decision, by: CURRENT_USER, at: new Date().toISOString() } }
+                : g,
+            );
+            const allDecided = gaps.every((g) => g.decision);
+            return { ...s, gaps, status: allDecided ? '確認済み' : s.status };
+          }),
+        );
+      },
+      confirmSop: (id) => update(id, { status: '確認済み' }),
+    }),
+    [sops, update],
+  );
+
+  return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
+}
+
+export function useStore(): Store {
+  const store = useContext(StoreContext);
+  if (!store) throw new Error('StoreProvider の内側で使用してください');
+  return store;
+}

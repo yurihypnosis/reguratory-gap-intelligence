@@ -7,7 +7,7 @@
 | トピック名 | 関連docsファイルパス | 関連コードパス |
 | --- | --- | --- |
 | eQMS全体（モジュール構成・要求ID） | [docs/PRD_eqms.md](PRD_eqms.md) | |
-| MVP：SOPアップロードとギャップ分析 | [docs/PRD_mvp-gap-analysis.md](PRD_mvp-gap-analysis.md)、[docs/FEATURE_mvp-gap-analysis.md](FEATURE_mvp-gap-analysis.md) | |
+| MVP：SOPアップロードとギャップ分析 | [docs/PRD_mvp-gap-analysis.md](PRD_mvp-gap-analysis.md)、[docs/FEATURE_mvp-gap-analysis.md](FEATURE_mvp-gap-analysis.md)、[docs/TEST_mvp-gap-analysis.md](TEST_mvp-gap-analysis.md) | `client/src/pages/`、`client/src/domain/`、`client/e2e/mvp-gap-analysis.spec.ts` |
 | 文書管理：版管理・改訂承認 | [docs/FEATURE_document-control.md](FEATURE_document-control.md) | |
 | CAPA管理 | [docs/FEATURE_capa.md](FEATURE_capa.md) | |
 | 監査証跡 | [docs/FEATURE_audit-trail.md](FEATURE_audit-trail.md) | |

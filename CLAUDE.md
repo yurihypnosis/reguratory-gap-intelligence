@@ -13,7 +13,7 @@
 
 ## 現在のフェーズ
 
-PRD作成段階（[docs/PRD_eqms.md](docs/PRD_eqms.md)、[docs/PRD_mvp-gap-analysis.md](docs/PRD_mvp-gap-analysis.md) はドラフト）。機能設計・技術スタック選定は未着手。UIはデジタル庁デザインシステム（DADS）準拠、実装はReact + DADS React版の方針。
+MVPのS1・S2（SOPライブラリ、ギャップ分析結果）をクライアントのみで実装済み（分析はデモ用の固定結果、AI・サーバー未接続）。文書管理・CAPA・監査証跡は機能仕様書とデザインまで。PRDはドラフト。UIはデジタル庁デザインシステム（DADS）準拠。
 
 ## docs/ 配下の役割一覧
 
@@ -29,5 +29,6 @@ PRD作成段階（[docs/PRD_eqms.md](docs/PRD_eqms.md)、[docs/PRD_mvp-gap-analy
 
 ## TBD事項
 
-- 技術スタック：未定
+- 技術スタック：クライアントは Vite + React 19 + TypeScript + Tailwind CSS 3 + DADS（`client/`）、E2Eは Playwright。サーバー・AI連携は未定
+- 仮設定（要確定）：対応ファイル形式・サイズ上限・初期対応規格は `client/src/config.ts`
 - TDDゲート（テスト設計が実装より先であることをhookで強制するか警告に留めるか）：未定
