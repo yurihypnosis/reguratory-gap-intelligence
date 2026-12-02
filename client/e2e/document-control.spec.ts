@@ -1,7 +1,7 @@
 // テスト設計書: docs/TEST_document-control.md
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { approveRevision, openLibrary, openVersions, register, registerRevision, selectVersion, versionRow } from './helpers';
+import { approveRevision, openLibrary, openVersions, register, registerRevision, selectVersion, versionRow, ok } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await openLibrary(page);
@@ -66,6 +66,7 @@ test('TC-document-control-07 理由を入力して差戻すと「差戻し」に
   await page.getByRole('button', { name: '承認を依頼する' }).click();
   await page.getByLabel('差戻しの理由').fill('適用範囲の記載が不足');
   await page.getByRole('button', { name: '差戻す' }).click();
+await ok(page);
   await expect(versionRow(page, 2).getByText('差戻し', { exact: true })).toBeVisible();
   await expect(page.getByText('差戻し理由：適用範囲の記載が不足')).toBeVisible();
   await expect(versionRow(page, 1).getByText('有効', { exact: true })).toBeVisible();
@@ -89,6 +90,7 @@ test('TC-document-control-09 登録・承認依頼・承認・差戻しが監査
   await page.getByRole('button', { name: '承認を依頼する' }).click();
   await page.getByLabel('差戻しの理由').fill('不備');
   await page.getByRole('button', { name: '差戻す' }).click();
+await ok(page);
   await page.getByRole('link', { name: '監査証跡' }).click();
   for (const action of ['改訂版を登録', '承認を依頼', '版を承認', '版を差戻し']) {
     await expect(page.getByRole('row').filter({ hasText: action }).first()).toBeVisible();
@@ -111,6 +113,7 @@ test('TC-document-control-10 キーボードのみで操作できる', async ({ 
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: '承認する' }).focus();
   await page.keyboard.press('Enter');
+await ok(page);
   await expect(versionRow(page, 2).getByText('有効', { exact: true })).toBeVisible();
 });
 

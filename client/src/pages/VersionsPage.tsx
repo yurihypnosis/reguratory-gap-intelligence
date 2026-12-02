@@ -1,6 +1,7 @@
 import { type FormEvent, useId, useState } from 'react';
 import { linkButton, panel, td, th } from '../components/styles';
 import { StatusChip } from '../components/StatusChip';
+import { ErrorSummary, useUi } from '../components/Ui';
 import { SOP_ACCEPT, SOP_ACCEPT_LABEL, SOP_MAX_FILE_SIZE } from '../config';
 import { BreadcrumbItem, BreadcrumbLink, BreadcrumbList, Breadcrumbs, BreadcrumbsLabel } from '../dads/Breadcrumbs';
 import { Button } from '../dads/Button';
@@ -14,6 +15,7 @@ import { downloadFile, versionFileKey } from '../domain/persistence';
 import { useStore } from '../domain/store';
 import type { Sop, SopVersion } from '../domain/types';
 import { formatDate, formatDateTime } from '../format';
+import { useDraft } from '../useDraft';
 
 export function VersionsPage({ sopId }: { sopId: string }) {
   const { sops } = useStore();
@@ -103,18 +105,37 @@ export function VersionsPage({ sopId }: { sopId: string }) {
 
 function VersionDetail({ sop, version }: { sop: Sop; version: SopVersion }) {
   const { requestApproval, approveVersion, rejectVersion } = useStore();
-  const [reason, setReason] = useState('');
+  const { confirm, notify } = useUi();
+  const [reason, setReason, clearReason] = useDraft(`reject:${sop.id}:${version.no}`, '');
   const [error, setError] = useState('');
   const [downloadError, setDownloadError] = useState('');
   const reasonId = useId();
   const errorId = useId();
 
-  const reject = () => {
+  const reject = async () => {
     if (!reason.trim()) {
       setError('差戻しの理由を入力してください。');
       return;
     }
+    setError('');
+    const ok = await confirm({
+      title: `版 ${version.no} を差戻しますか？`,
+      body: `理由：${reason.trim()}。差戻した版は修正して、新しい版として登録し直します。取り消せません。`,
+    });
+    if (!ok) return;
     rejectVersion(sop.id, version.no, reason.trim());
+    clearReason();
+    notify(`版 ${version.no} を差戻しました。`);
+  };
+
+  const approve = async () => {
+    const ok = await confirm({
+      title: `版 ${version.no} を承認しますか？`,
+      body: '承認すると、この版が有効になり、それまでの有効版は旧版になります。取り消せません。',
+    });
+    if (!ok) return;
+    approveVersion(sop.id, version.no);
+    notify(`版 ${version.no} を承認し、有効にしました。`);
   };
 
   const download = async () => {
@@ -148,7 +169,10 @@ function VersionDetail({ sop, version }: { sop: Sop; version: SopVersion }) {
 
       {version.status === '下書き' && (
         <div className='border-t border-solid-gray-420 pt-6'>
-          <Button type='button' variant='solid-fill' size='md' onClick={() => requestApproval(sop.id, version.no)}>
+          <Button type='button' variant='solid-fill' size='md' onClick={() => {
+              requestApproval(sop.id, version.no);
+              notify(`版 ${version.no} の承認を依頼しました。`);
+            }}>
             承認を依頼する
           </Button>
         </div>
@@ -169,10 +193,10 @@ function VersionDetail({ sop, version }: { sop: Sop; version: SopVersion }) {
             {error && <ErrorText id={errorId}>{error}</ErrorText>}
           </FormControlLabel>
           <div className='flex flex-wrap gap-4'>
-            <Button type='button' variant='solid-fill' size='md' onClick={() => approveVersion(sop.id, version.no)}>
+            <Button type='button' variant='solid-fill' size='md' onClick={approve}>
               承認する
             </Button>
-            <Button type='button' variant='outline' size='md' onClick={reject}>
+            <Button type='button' variant='outline' size='md' onClick={() => void reject()}>
               差戻す
             </Button>
           </div>
@@ -186,8 +210,10 @@ function RevisionForm({ sop }: { sop: Sop }) {
   const { registerRevision } = useStore();
   const upload = useFileUpload({ accept: SOP_ACCEPT, maxFileSize: SOP_MAX_FILE_SIZE });
   const file = upload.files[0];
-  const [note, setNote] = useState('');
+  const { notify } = useUi();
+  const [note, setNote, clearNote] = useDraft(`rev:${sop.id}`, '');
   const [errors, setErrors] = useState<{ file?: string; note?: string }>({});
+  const [attempt, setAttempt] = useState(0);
   const noteId = useId();
   const noteErr = useId();
   const hint = useId();
@@ -199,11 +225,13 @@ function RevisionForm({ sop }: { sop: Sop }) {
     if (!file) next.file = '改訂版のファイルを選択してください。';
     if (!note.trim()) next.note = '改訂内容の説明を入力してください。';
     setErrors(next);
+    setAttempt((n) => n + 1);
     if (Object.keys(next).length > 0 || file?.errors?.length || !file?.file) return;
-    void registerRevision(sop.id, { file: file.file, note: note.trim() });
+    const no = Math.max(...sop.versions.map((v) => v.no)) + 1;
+    void registerRevision(sop.id, { file: file.file, note: note.trim() }).then(() => notify(`改訂版（版 ${no}）を登録しました。`));
     upload.setFiles([]);
     upload.setErrors([]);
-    setNote('');
+    clearNote();
   };
 
   return (
@@ -212,6 +240,7 @@ function RevisionForm({ sop }: { sop: Sop }) {
         改訂版を登録する
       </h2>
       <form noValidate onSubmit={onSubmit} className='flex flex-col gap-6'>
+        <ErrorSummary key={attempt} count={Object.keys(errors).length + (file?.errors?.length ?? 0)} />
         <FormControlLabel as='fieldset'>
           <Legend>
             改訂版のファイル<RequirementBadge>※必須</RequirementBadge>

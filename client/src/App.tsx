@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Layout } from './components/Layout';
+import { UiProvider } from './components/Ui';
 import { StoreProvider } from './domain/store';
 import { AuditPage } from './pages/AuditPage';
 import { CapaDetailPage } from './pages/CapaDetailPage';
@@ -44,7 +45,9 @@ export default function App() {
 
   return (
     <StoreProvider>
-      <Layout>{route.element}</Layout>
+      <UiProvider>
+        <Layout>{route.element}</Layout>
+      </UiProvider>
     </StoreProvider>
   );
 }

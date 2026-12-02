@@ -1,5 +1,6 @@
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { StatusChip } from '../components/StatusChip';
+import { ErrorSummary, useUi } from '../components/Ui';
 import { SOP_ACCEPT, SOP_ACCEPT_LABEL, SOP_MAX_FILE_SIZE, STANDARDS } from '../config';
 import { Button } from '../dads/Button';
 import { ErrorText } from '../dads/ErrorText';
@@ -13,6 +14,7 @@ import { downloadFile, versionFileKey } from '../domain/persistence';
 import { useStore } from '../domain/store';
 import type { Sop } from '../domain/types';
 import { formatDate } from '../format';
+import { useDraft } from '../useDraft';
 
 type FormErrors = { file?: string; name?: string; no?: string };
 
@@ -24,9 +26,11 @@ export function LibraryPage() {
   const upload = useFileUpload({ accept: SOP_ACCEPT, maxFileSize: SOP_MAX_FILE_SIZE });
   const file = upload.files[0];
 
-  const [name, setName] = useState('');
-  const [documentNo, setDocumentNo] = useState('');
+  const { notify } = useUi();
+  const [name, setName, clearName] = useDraft('register:name', '');
+  const [documentNo, setDocumentNo, clearNo] = useDraft('register:no', '');
   const [errors, setErrors] = useState<FormErrors>({});
+  const [attempt, setAttempt] = useState(0);
 
   const [downloadError, setDownloadError] = useState('');
   const [targetId, setTargetId] = useState<string | null>(null);
@@ -46,14 +50,15 @@ export function LibraryPage() {
     if (!no) next.no = '文書番号を入力してください。';
     else if (isDuplicate(no)) next.no = 'この文書番号は既に登録されています。';
     setErrors(next);
+    setAttempt((n) => n + 1);
     if (Object.keys(next).length > 0 || file?.errors?.length) return;
 
     if (!file?.file) return;
-    void registerSop({ name: name.trim(), documentNo: no, file: file.file });
+    void registerSop({ name: name.trim(), documentNo: no, file: file.file }).then(() => notify('SOPを登録しました。'));
     upload.setFiles([]);
     upload.setErrors([]);
-    setName('');
-    setDocumentNo('');
+    clearName();
+    clearNo();
   };
 
   // 有効な版のファイルを取り出す（有効な版がなければ版1）
@@ -91,6 +96,7 @@ export function LibraryPage() {
           SOPを登録する
         </h2>
         <form noValidate onSubmit={onSubmit} className='mt-6 flex flex-col gap-6'>
+          <ErrorSummary key={attempt} count={Object.keys(errors).length + (file?.errors?.length ?? 0)} />
           <FormControlLabel as='fieldset'>
             <Legend>
               SOPファイル<RequirementBadge>※必須</RequirementBadge>

@@ -36,6 +36,7 @@ export async function selectGap(page: Page, clause: string) {
 export async function confirmGap(page: Page, clause: string) {
   await selectGap(page, clause);
   await page.getByRole('button', { name: '確定する' }).click();
+  await ok(page);
   await expect(page.getByText('判定：確定')).toBeVisible();
 }
 
@@ -64,6 +65,7 @@ export async function approveRevision(page: Page, no: number, input: { file?: st
   await selectVersion(page, no);
   await page.getByRole('button', { name: '承認を依頼する' }).click();
   await page.getByRole('button', { name: '承認する' }).click();
+  await ok(page);
   await expect(versionRow(page, no).getByText('有効', { exact: true })).toBeVisible();
 }
 
@@ -83,4 +85,11 @@ export async function createCapa(page: Page, input: { clause?: string; title?: s
   await page.getByLabel('期限').fill(due);
   await page.getByRole('button', { name: 'CAPAを起票' }).click();
   await expect(page.getByRole('link', { name: /^CAPA-\d+を開く$/ })).toBeVisible();
+}
+
+// 確認ダイアログ
+export const dialog = (page: Page) => page.getByRole('dialog');
+export async function ok(page: Page) {
+  await dialog(page).getByRole('button', { name: '実行する' }).click();
+  await expect(dialog(page)).toHaveCount(0);
 }

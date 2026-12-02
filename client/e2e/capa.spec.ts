@@ -1,7 +1,7 @@
 // テスト設計書: docs/TEST_capa.md
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { analyzeAndOpen, confirmGap, createCapa, localDate, openLibrary, register, selectGap } from './helpers';
+import { analyzeAndOpen, confirmGap, createCapa, localDate, openLibrary, register, selectGap, ok } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await openLibrary(page);
@@ -41,6 +41,7 @@ test('TC-capa-02 確定でないギャップからは起票できない', async 
   await selectGap(page, '4.2.4');
   await page.getByLabel('却下する場合の理由').fill('対象外');
   await page.getByRole('button', { name: '却下する' }).click();
+  await ok(page);
   await page.getByRole('button', { name: 'CAPAを起票' }).click();
   await expect(page.getByText('CAPAの起票には、ギャップの確定が必要です。')).toBeVisible();
 });
@@ -148,6 +149,7 @@ test('TC-capa-09 原因分析・是正措置・完了の確認内容がそろう
   await expect(page.getByText('状態：対応中')).toBeVisible();
   await page.getByLabel('完了の確認内容').fill('様式を使った記録を確認した');
   await page.getByRole('button', { name: '完了にする' }).click();
+  await ok(page);
   await expect(page.getByText('状態：完了')).toBeVisible();
   await expect(page.getByText(new RegExp(`完了日：${localDate(0).replaceAll('-', '/')}`))).toBeVisible();
   await expect(page.getByText('完了者：QA担当者（デモ）')).toBeVisible();

@@ -11,6 +11,7 @@
 | 文書管理：版管理・改訂承認 | [docs/FEATURE_document-control.md](FEATURE_document-control.md)、[docs/TEST_document-control.md](TEST_document-control.md) | `client/src/pages/VersionsPage.tsx`、`client/e2e/document-control.spec.ts` |
 | CAPA管理 | [docs/FEATURE_capa.md](FEATURE_capa.md)、[docs/TEST_capa.md](TEST_capa.md) | `client/src/pages/CapaListPage.tsx`、`client/src/pages/CapaDetailPage.tsx`、`client/e2e/capa.spec.ts` |
 | 監査証跡 | [docs/FEATURE_audit-trail.md](FEATURE_audit-trail.md)、[docs/TEST_audit-trail.md](TEST_audit-trail.md) | `client/src/pages/AuditPage.tsx`、`client/e2e/audit-trail.spec.ts` |
+| 共通の操作性（確認・通知・入力保持・保存先の明示） | [docs/FEATURE_ux-common.md](FEATURE_ux-common.md)、[docs/TEST_ux-common.md](TEST_ux-common.md) | `client/src/components/Ui.tsx`、`client/src/useDraft.ts`、`client/e2e/ux-common.spec.ts` |
 
 ### 列定義
 

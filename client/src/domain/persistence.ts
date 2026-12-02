@@ -1,5 +1,6 @@
 import { get, set } from 'idb-keyval';
 import { CURRENT_USER } from '../config';
+import { toDateString } from '../format';
 import type { AuditEntry, Capa, Data, Sop } from './types';
 
 // 保存先は利用者のブラウザ内（IndexedDB）。他の端末や他の利用者とは共有されない。
@@ -66,4 +67,30 @@ export async function downloadFile(key: string, fileName: string): Promise<boole
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return true;
+}
+
+// 全データと、登録したファイルを1つのJSONにして保存する（ファイルはbase64）。
+export async function downloadBackup(data: Data): Promise<void> {
+  const files: Record<string, { name: string; type: string; base64: string }> = {};
+  for (const sop of data.sops) {
+    for (const v of sop.versions) {
+      const key = versionFileKey(sop.id, v.no);
+      const blob = await loadFile(key);
+      if (!blob) continue;
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let binary = '';
+      bytes.forEach((b) => (binary += String.fromCharCode(b)));
+      files[key] = { name: v.fileName, type: blob.type, base64: btoa(binary) };
+    }
+  }
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...data, files }, null, 2)], { type: 'application/json' }),
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `rgi-backup_${toDateString(new Date())}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

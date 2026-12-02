@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { panel } from '../components/styles';
 import { StatusChip } from '../components/StatusChip';
+import { ErrorSummary, useUi } from '../components/Ui';
 import { BreadcrumbItem, BreadcrumbLink, BreadcrumbList, Breadcrumbs, BreadcrumbsLabel } from '../dads/Breadcrumbs';
 import { Button } from '../dads/Button';
 import { ErrorText } from '../dads/ErrorText';
@@ -10,6 +11,7 @@ import { Textarea } from '../dads/Textarea';
 import { useStore } from '../domain/store';
 import type { Capa } from '../domain/types';
 import { formatDate, formatDateTime } from '../format';
+import { useDraft } from '../useDraft';
 import { isOverdue } from './CapaListPage';
 
 const WHY_COUNT = 5;
@@ -75,7 +77,8 @@ export function CapaDetailPage({ capaId }: { capaId: string }) {
 
 function CauseSection({ capa }: { capa: Capa }) {
   const { proposeCause, adoptCause } = useStore();
-  const [draft, setDraft] = useState<{ fromAi: boolean; ai?: string[]; whys: string[] } | null>(null);
+  const { notify } = useUi();
+  const [draft, setDraft] = useDraft<{ fromAi: boolean; ai?: string[]; whys: string[] } | null>(`cause:${capa.id}`, null);
   const [error, setError] = useState('');
   const done = capa.status === '完了';
   const baseId = useId();
@@ -89,6 +92,7 @@ function CauseSection({ capa }: { capa: Capa }) {
     }
     adoptCause(capa.id, whys, draft.fromAi ? draft.ai : undefined);
     setDraft(null);
+    notify('原因分析を採用しました。');
   };
 
   return (
@@ -166,14 +170,16 @@ function CauseSection({ capa }: { capa: Capa }) {
 
 function ActionSection({ capa }: { capa: Capa }) {
   const { advanceCapa } = useStore();
-  const [action, setAction] = useState(capa.action);
-  const [completion, setCompletion] = useState(capa.completion);
+  const { confirm, notify } = useUi();
+  const [action, setAction, clearAction] = useDraft(`action:${capa.id}`, capa.action);
+  const [completion, setCompletion, clearCompletion] = useDraft(`completion:${capa.id}`, capa.completion);
   const [errors, setErrors] = useState<string[]>([]);
+  const [attempt, setAttempt] = useState(0);
   const actionId = useId();
   const completionId = useId();
   const done = capa.status === '完了';
 
-  const advance = (to: '対応中' | '完了') => {
+  const advance = async (to: '対応中' | '完了') => {
     const next: string[] = [];
     if (!action.trim()) next.push('是正措置の内容を入力してください。');
     if (to === '完了') {
@@ -181,7 +187,16 @@ function ActionSection({ capa }: { capa: Capa }) {
       if (!completion.trim()) next.push('完了の確認内容を入力してください。');
     }
     setErrors(next);
-    if (next.length === 0) advanceCapa(capa.id, to, { action: action.trim(), completion: to === '完了' ? completion.trim() : undefined });
+    setAttempt((n) => n + 1);
+    if (next.length > 0) return;
+    if (to === '完了') {
+      const ok = await confirm({ title: 'このCAPAを完了にしますか？', body: '完了日と操作者が記録されます。完了後の再開は、この画面からはできません。' });
+      if (!ok) return;
+    }
+    advanceCapa(capa.id, to, { action: action.trim(), completion: to === '完了' ? completion.trim() : undefined });
+    clearAction();
+    clearCompletion();
+    notify(`CAPAの状態を「${to}」にしました。`);
   };
 
   return (
@@ -208,6 +223,7 @@ function ActionSection({ capa }: { capa: Capa }) {
               <Textarea id={completionId} rows={3} value={completion} onChange={(e) => setCompletion(e.target.value)} />
             </FormControlLabel>
           )}
+          <ErrorSummary key={attempt} count={errors.length} />
           {errors.length > 0 && (
             <div role='alert' className='flex flex-col gap-1'>
               {errors.map((m) => (
@@ -217,11 +233,11 @@ function ActionSection({ capa }: { capa: Capa }) {
           )}
           <div>
             {capa.status === '起票済み' ? (
-              <Button type='button' variant='solid-fill' size='md' onClick={() => advance('対応中')}>
+              <Button type='button' variant='solid-fill' size='md' onClick={() => void advance('対応中')}>
                 対応中にする
               </Button>
             ) : (
-              <Button type='button' variant='solid-fill' size='md' onClick={() => advance('完了')}>
+              <Button type='button' variant='solid-fill' size='md' onClick={() => void advance('完了')}>
                 完了にする
               </Button>
             )}

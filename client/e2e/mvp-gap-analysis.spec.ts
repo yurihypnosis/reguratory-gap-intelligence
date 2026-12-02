@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
+import { ok } from './helpers';
 
 const STANDARD = 'ISO 13485:2016';
 const CLAUSES = ['7.3.9', '4.2.4', '7.3.10'];
@@ -145,6 +146,7 @@ test.describe('S2 ギャップ分析結果', () => {
     await openResult(page, no);
     await expect(page.getByText('ギャップは検出されませんでした')).toBeVisible();
     await page.getByRole('button', { name: '確認済みにする' }).click();
+    await ok(page);
     await page.getByRole('link', { name: 'SOPライブラリ' }).first().click();
     await expect(rowOf(page, no).getByText('確認済み', { exact: true })).toBeVisible();
   });
@@ -153,6 +155,7 @@ test.describe('S2 ギャップ分析結果', () => {
     const no = await registerAndAnalyze(page);
     await openResult(page, no);
     await page.getByRole('button', { name: '確定する' }).click();
+    await ok(page);
     await expect(page.getByText('未判定：2件')).toBeVisible();
     await expect(page.getByText('確定：1件')).toBeVisible();
     await expect(page.getByText(/判定者：.+/)).toBeVisible();
@@ -172,6 +175,7 @@ test.describe('S2 ギャップ分析結果', () => {
     await openResult(page, no);
     await page.getByLabel('却下する場合の理由').fill('別の手順書で規定済み');
     await page.getByRole('button', { name: '却下する' }).click();
+    await ok(page);
     await expect(page.getByText('却下：1件')).toBeVisible();
     await expect(page.getByText('却下理由：別の手順書で規定済み')).toBeVisible();
   });
@@ -182,6 +186,7 @@ test.describe('S2 ギャップ分析結果', () => {
     for (const clause of CLAUSES) {
       await page.getByRole('button', { name: `条項 ${clause}` }).click();
       await page.getByRole('button', { name: '確定する' }).click();
+      await ok(page);
     }
     await expect(page.getByText('未判定：0件')).toBeVisible();
     await page.getByRole('link', { name: 'SOPライブラリ' }).first().click();
@@ -194,6 +199,7 @@ test.describe('保存と取り出し', () => {
     const no = await registerAndAnalyze(page);
     await openResult(page, no);
     await page.getByRole('button', { name: '確定する' }).click();
+    await ok(page);
     await expect(page.getByText('確定：1件')).toBeVisible();
 
     await page.reload();
@@ -263,6 +269,7 @@ test.describe('キーボード操作とアクセシビリティ', () => {
     ).toBeVisible();
     await page.getByRole('button', { name: '確定する' }).focus();
     await page.keyboard.press('Enter');
+    await ok(page);
     await expect(page.getByText('確定：1件')).toBeVisible();
 
     await page.getByRole('button', { name: `条項 ${CLAUSES[0]}` }).focus();
@@ -271,6 +278,7 @@ test.describe('キーボード操作とアクセシビリティ', () => {
     await page.keyboard.type('対象外の工程');
     await page.getByRole('button', { name: '却下する' }).focus();
     await page.keyboard.press('Enter');
+    await ok(page);
     await expect(page.getByText('却下：1件')).toBeVisible();
   });
 

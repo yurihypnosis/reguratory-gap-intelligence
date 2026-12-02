@@ -1,5 +1,6 @@
 import { type FormEvent, useId, useState } from 'react';
 import { StatusChip } from '../components/StatusChip';
+import { ErrorSummary, useUi } from '../components/Ui';
 import { Button } from '../dads/Button';
 import { BreadcrumbItem, BreadcrumbLink, BreadcrumbList, Breadcrumbs, BreadcrumbsLabel } from '../dads/Breadcrumbs';
 import { ErrorText } from '../dads/ErrorText';
@@ -10,6 +11,7 @@ import { Textarea } from '../dads/Textarea';
 import { useStore } from '../domain/store';
 import type { Gap } from '../domain/types';
 import { formatDateTime, today } from '../format';
+import { useDraft } from '../useDraft';
 
 const th = 'bg-solid-gray-50 border-b-2 border-solid-gray-536 px-4 py-3 text-left text-std-16B-170';
 const td = 'border-b border-solid-gray-420 px-4 py-4 align-middle';
@@ -18,6 +20,7 @@ const statusOf = (gap: Gap) => gap.decision?.kind ?? '未判定';
 
 export function GapResultPage({ sopId }: { sopId: string }) {
   const { sops, decideGap, confirmSop } = useStore();
+  const { confirm, notify } = useUi();
   const sop = sops.find((s) => s.id === sopId);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -30,6 +33,26 @@ export function GapResultPage({ sopId }: { sopId: string }) {
       </>
     );
   }
+
+  const decide = async (gap: Gap, d: { kind: '確定' | '却下'; reason?: string }): Promise<boolean> => {
+    const ok = await confirm({
+      title: `条項 ${gap.clause} のギャップを${d.kind}しますか？`,
+      body: `${d.kind}した内容は、この画面から取り消せません。${d.reason ? `（理由：${d.reason}）` : ''}判定者と日時が記録されます。`,
+    });
+    if (!ok) return false;
+    decideGap(sop.id, gap.id, d);
+    notify(`ギャップ（条項 ${gap.clause}）を${d.kind}しました。`);
+    return true;
+  };
+  const confirmNoGap = async () => {
+    const ok = await confirm({
+      title: 'このSOPを確認済みにしますか？',
+      body: 'ギャップが検出されなかった分析結果を確認済みにします。取り消せません。',
+    });
+    if (!ok) return;
+    confirmSop(sop.id);
+    notify('SOPを確認済みにしました。');
+  };
 
   const hasResult = sop.status === '分析済み' || sop.status === '確認済み';
   const count = (kind: string) => sop.gaps.filter((g) => statusOf(g) === kind).length;
@@ -85,7 +108,7 @@ export function GapResultPage({ sopId }: { sopId: string }) {
             <p>このSOPは確認済みです。</p>
           ) : (
             <div>
-              <Button type='button' variant='solid-fill' size='md' onClick={() => confirmSop(sop.id)}>
+              <Button type='button' variant='solid-fill' size='md' onClick={confirmNoGap}>
                 確認済みにする
               </Button>
             </div>
@@ -144,7 +167,7 @@ export function GapResultPage({ sopId }: { sopId: string }) {
               </div>
             </section>
 
-            {selected && <GapDetail key={selected.id} sopId={sop.id} gap={selected} onDecide={(d) => decideGap(sop.id, selected.id, d)} />}
+            {selected && <GapDetail key={selected.id} sopId={sop.id} gap={selected} onDecide={(d) => decide(selected, d)} />}
           </div>
         </>
       )}
@@ -152,8 +175,8 @@ export function GapResultPage({ sopId }: { sopId: string }) {
   );
 }
 
-function GapDetail({ sopId, gap, onDecide }: { sopId: string; gap: Gap; onDecide: (d: { kind: '確定' | '却下'; reason?: string }) => void }) {
-  const [reason, setReason] = useState('');
+function GapDetail({ sopId, gap, onDecide }: { sopId: string; gap: Gap; onDecide: (d: { kind: '確定' | '却下'; reason?: string }) => Promise<boolean> }) {
+  const [reason, setReason, clearReason] = useDraft(`reason:${gap.id}`, '');
   const [error, setError] = useState('');
   const reasonId = useId();
   const errorId = useId();
@@ -163,7 +186,8 @@ function GapDetail({ sopId, gap, onDecide }: { sopId: string; gap: Gap; onDecide
       setError('却下の理由を入力してください。');
       return;
     }
-    onDecide({ kind: '却下', reason: reason.trim() });
+    setError('');
+    void onDecide({ kind: '却下', reason: reason.trim() }).then((ok) => ok && clearReason());
   };
 
   return (
@@ -211,7 +235,7 @@ function GapDetail({ sopId, gap, onDecide }: { sopId: string; gap: Gap; onDecide
             {error && <ErrorText id={errorId}>{error}</ErrorText>}
           </FormControlLabel>
           <div className='flex flex-wrap gap-4'>
-            <Button type='button' variant='solid-fill' size='md' onClick={() => onDecide({ kind: '確定' })}>
+            <Button type='button' variant='solid-fill' size='md' onClick={() => void onDecide({ kind: '確定' })}>
               確定する
             </Button>
             <Button type='button' variant='outline' size='md' onClick={reject}>
@@ -227,11 +251,13 @@ function GapDetail({ sopId, gap, onDecide }: { sopId: string; gap: Gap; onDecide
 
 function CapaSection({ sopId, gap }: { sopId: string; gap: Gap }) {
   const { capas, createCapa } = useStore();
+  const { notify } = useUi();
   const existing = capas.find((c) => c.source.gapId === gap.id);
-  const [title, setTitle] = useState('');
-  const [assignee, setAssignee] = useState('');
-  const [due, setDue] = useState('');
+  const [title, setTitle, clearTitle] = useDraft(`capa:${gap.id}:title`, '');
+  const [assignee, setAssignee, clearAssignee] = useDraft(`capa:${gap.id}:assignee`, '');
+  const [due, setDue, clearDue] = useDraft(`capa:${gap.id}:due`, '');
   const [errors, setErrors] = useState<{ title?: string; assignee?: string; due?: string; gap?: string }>({});
+  const [attempt, setAttempt] = useState(0);
   const ids = { title: useId(), assignee: useId(), due: useId() };
   const confirmed = gap.decision?.kind === '確定';
 
@@ -243,7 +269,14 @@ function CapaSection({ sopId, gap }: { sopId: string; gap: Gap }) {
     if (!due) next.due = '期限を入力してください。';
     else if (due < today()) next.due = '期限は本日以降の日付にしてください。';
     setErrors(next);
-    if (Object.keys(next).length === 0) createCapa({ sopId, gapId: gap.id, title: title.trim(), assignee: assignee.trim(), due });
+    setAttempt((n) => n + 1);
+    if (Object.keys(next).length > 0) return;
+    if (createCapa({ sopId, gapId: gap.id, title: title.trim(), assignee: assignee.trim(), due })) {
+      clearTitle();
+      clearAssignee();
+      clearDue();
+      notify('CAPAを起票しました。');
+    }
   };
 
   return (
@@ -266,6 +299,7 @@ function CapaSection({ sopId, gap }: { sopId: string; gap: Gap }) {
         </>
       ) : (
         <form noValidate onSubmit={submit} className='flex flex-col gap-4'>
+          <ErrorSummary key={attempt} count={Object.keys(errors).filter((k) => k !== 'gap').length} />
           <FormControlLabel>
             <Label htmlFor={ids.title}>件名</Label>
             <Input id={ids.title} value={title} onChange={(e) => setTitle(e.target.value)} isError={!!errors.title} />
