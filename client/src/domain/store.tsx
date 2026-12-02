@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { CURRENT_USER } from '../config';
-import { analyzeDemo } from './analyzer';
+import { analyzer } from './analyzerProvider';
 import type { Decision, Sop } from './types';
 
 type Store = {
@@ -45,7 +45,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (!sop) return;
         const attempt = sop.attempts + 1;
         update(id, { status: '分析中', standard, attempts: attempt });
-        analyzeDemo(sop.fileName, standard, attempt)
+        analyzer({ fileName: sop.fileName, standard, attempt })
           .then((gaps) => update(id, { status: '分析済み', gaps, analyzedAt: new Date().toISOString() }))
           .catch(() => update(id, { status: '失敗' }));
       },

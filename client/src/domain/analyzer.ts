@@ -1,10 +1,10 @@
 import type { Gap } from './types';
 
-// デモ用の分析。AIは接続しておらず、ファイルの中身も読まない。
-// テスト用の切り替え（ファイル名による）:
-//   "fail"  を含む → 1回目の分析は失敗し、再実行すると成功する
-//   "nogap" を含む → ギャップが0件になる
-const DEMO_GAPS: Omit<Gap, 'id' | 'decision'>[] = [
+// 分析器のインターフェース。AIを接続するときは、この型を満たす実装に差し替える。
+export type Analyzer = (input: { fileName: string; standard: string; attempt: number }) => Promise<Gap[]>;
+
+// デモ用の固定結果。AIは接続しておらず、ファイルの中身も読まない。
+export const DEMO_GAPS: Omit<Gap, 'id' | 'decision'>[] = [
   {
     clause: '7.3.9',
     clauseTitle: '設計及び開発の変更の管理',
@@ -28,12 +28,11 @@ const DEMO_GAPS: Omit<Gap, 'id' | 'decision'>[] = [
   },
 ];
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function analyzeDemo(fileName: string, _standard: string, attempt: number): Promise<Gap[]> {
+export const toGaps = (): Gap[] => DEMO_GAPS.map((gap) => ({ ...gap, id: crypto.randomUUID() }));
+
+export const demoAnalyzer: Analyzer = async () => {
   await wait(600);
-  const name = fileName.toLowerCase();
-  if (name.includes('fail') && attempt === 1) throw new Error('デモ用の分析失敗');
-  if (name.includes('nogap')) return [];
-  return DEMO_GAPS.map((gap) => ({ ...gap, id: crypto.randomUUID() }));
-}
+  return toGaps();
+};

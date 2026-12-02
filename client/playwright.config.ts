@@ -11,6 +11,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'npm run dev',
+    env: { VITE_E2E: '1' }, // テスト用の分析器（fail / nogap の切り替え）を有効にする
     url: 'http://localhost:5173',
     reuseExistingServer: false,
     timeout: 60_000,
