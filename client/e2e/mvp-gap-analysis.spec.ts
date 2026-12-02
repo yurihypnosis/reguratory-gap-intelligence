@@ -1,4 +1,5 @@
 // テスト設計書: docs/TEST_mvp-gap-analysis.md
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
@@ -49,7 +50,7 @@ test.describe('S1 SOPライブラリ', () => {
   test('TC-mvp-gap-analysis-01 SOPを登録すると「未分析」で一覧に表示される', async ({ page }) => {
     await register(page);
     const row = rowOf(page, 'SOP-001');
-    await expect(row.getByText('設計管理手順書')).toBeVisible();
+    await expect(row.getByText('設計管理手順書', { exact: true })).toBeVisible();
     await expect(row.getByText('未分析', { exact: true })).toBeVisible();
   });
 
@@ -185,6 +186,42 @@ test.describe('S2 ギャップ分析結果', () => {
     await expect(page.getByText('未判定：0件')).toBeVisible();
     await page.getByRole('link', { name: 'SOPライブラリ' }).first().click();
     await expect(rowOf(page, no).getByText('確認済み', { exact: true })).toBeVisible();
+  });
+});
+
+test.describe('保存と取り出し', () => {
+  test('TC-mvp-gap-analysis-21 再読み込みしても登録・分析・判定の内容が残る', async ({ page }) => {
+    const no = await registerAndAnalyze(page);
+    await openResult(page, no);
+    await page.getByRole('button', { name: '確定する' }).click();
+    await expect(page.getByText('確定：1件')).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'ギャップ分析結果' })).toBeVisible();
+    await expect(page.getByText('確定：1件')).toBeVisible();
+
+    await page.getByRole('link', { name: 'SOPライブラリ' }).first().click();
+    await expect(rowOf(page, no).getByText('分析済み', { exact: true })).toBeVisible();
+  });
+
+  test('TC-mvp-gap-analysis-22 登録したSOPのファイルを一覧からダウンロードできる', async ({ page }) => {
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'my-sop.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('手順書の本文'),
+    });
+    await page.getByLabel('SOP名').fill('設計管理手順書');
+    await page.getByLabel('文書番号').fill('SOP-001');
+    await page.getByRole('button', { name: '登録する' }).click();
+    await expect(rowOf(page, 'SOP-001')).toBeVisible();
+
+    await page.reload();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      rowOf(page, 'SOP-001').getByRole('button', { name: 'ダウンロード' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('my-sop.txt');
+    expect(readFileSync(await download.path(), 'utf8')).toBe('手順書の本文');
   });
 });
 

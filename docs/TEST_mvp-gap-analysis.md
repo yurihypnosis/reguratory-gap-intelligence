@@ -114,6 +114,16 @@
   - When: S2へ移動する
   - Then: ページのタイトルがS2の名称に変わり、画面の見出しにフォーカスが移る
 
+- **TC-mvp-gap-analysis-21**（対応：AC-12）
+  - Given: SOPを登録して分析し、ギャップを1件確定している
+  - When: 画面を再読み込みする
+  - Then: S2で確定が1件のまま残っており、S1の一覧にもそのSOPが「分析済み」で残っている
+
+- **TC-mvp-gap-analysis-22**（対応：AC-13）
+  - Given: ファイル名「my-sop.txt」のSOPを登録し、画面を再読み込みした
+  - When: 一覧の「ダウンロード」を選ぶ
+  - Then: ファイル名「my-sop.txt」、登録時と同じ内容でダウンロードされる
+
 ## 4. トレーサビリティ表
 
 | 受け入れ基準ID | テストケースID |
@@ -129,6 +139,8 @@
 | AC-mvp-gap-analysis-09 | TC-13、TC-14 |
 | AC-mvp-gap-analysis-10 | TC-15 |
 | AC-mvp-gap-analysis-11 | TC-16、TC-17 |
+| AC-mvp-gap-analysis-12 | TC-21 |
+| AC-mvp-gap-analysis-13 | TC-22 |
 | （NFR-A11Y-01） | TC-18、TC-20 |
 
 TC-* は `TC-mvp-gap-analysis-*` の略記。
