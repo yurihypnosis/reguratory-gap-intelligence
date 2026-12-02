@@ -4,7 +4,7 @@
 
 ## プロダクト概要
 
-医療機器QA部門向けSOP規制ギャップ分析ツール「Regulatory Gap Intelligence」。詳細は [README.md](README.md) を参照。
+医療機器QA部門向けAI-powered eQMS「Regulatory Gap Intelligence」。中核はSOPの規制ギャップ分析。詳細は [README.md](README.md)、要求は [docs/PRD_eqms.md](docs/PRD_eqms.md) を参照。
 
 ## 開発方針
 
@@ -13,7 +13,7 @@
 
 ## 現在のフェーズ
 
-コンテキストアーキテクチャ構築段階。プロダクトの機能設計・技術スタック選定は未着手。
+S1〜S6（SOPライブラリ、ギャップ分析結果、版履歴・承認、CAPA一覧・詳細、監査証跡）をクライアントのみで実装済み（分析とCAPAの原因分析案はデモ用の固定結果、AI・サーバー未接続。データは利用者のブラウザ内のIndexedDBに保存）。利用者の識別・役割は未実装で、操作者は固定のデモ利用者。PRDはドラフト。UIはデジタル庁デザインシステム（DADS）準拠。
 
 ## docs/ 配下の役割一覧
 
@@ -29,5 +29,6 @@
 
 ## TBD事項
 
-- 技術スタック：未定
+- 技術スタック：クライアントは Vite + React 19 + TypeScript + Tailwind CSS 3 + DADS（`client/`）、E2Eは Playwright。サーバー・AI連携は未定
+- 仮設定（要確定）：対応ファイル形式・サイズ上限・初期対応規格は `client/src/config.ts`
 - TDDゲート（テスト設計が実装より先であることをhookで強制するか警告に留めるか）：未定
